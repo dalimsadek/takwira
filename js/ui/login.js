@@ -12,7 +12,7 @@ export function showLogin(auth) {
       <h1>${esc(T.loginTitle)}</h1>
       <p>${esc(T.loginHelp)}</p>
       <div class="f"><label for="lUser">${esc(T.loginUser)}</label><input id="lUser" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-      <div class="f"><label for="lPass">${esc(T.loginPass)}</label><input id="lPass" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="f"><label for="lPass">${esc(T.loginPass)}</label><div class="pw"><input id="lPass" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="lEye" aria-pressed="false" aria-label="${esc(T.showPass)}" title="${esc(T.showPass)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div></div>
       <p class="lerr" id="lErr" role="alert" hidden></p>
       <button class="btn pri" type="submit" id="lGo">${esc(T.loginGo)}</button>
     </form>`;
@@ -21,6 +21,15 @@ export function showLogin(auth) {
     const f = box.querySelector('form'), u = box.querySelector('#lUser'), pw = box.querySelector('#lPass');
     const err = box.querySelector('#lErr'), go = box.querySelector('#lGo');
     setTimeout(() => u.focus(), 50);
+    // eye button: show / hide the password
+    const eye = box.querySelector('#lEye');
+    eye.addEventListener('click', () => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', String(show));
+      eye.title = eye.ariaLabel = show ? T.hidePass : T.showPass;
+      pw.focus();
+    });
     f.addEventListener('submit', async e => {
       e.preventDefault();
       if (!u.value.trim() || !pw.value) { err.hidden = false; err.textContent = T.loginEmpty; return; }
