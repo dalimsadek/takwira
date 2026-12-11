@@ -132,7 +132,31 @@ The claude.ai page has no login. When the app runs on its own backend (Cloudflar
 - The rules are checked **on the server** (worker/index.js), not only hidden in the page.
 - After logging in, a player gets a FIFA-style walkout: lights, position, rating, his card, then his card drops in among his teammates. "Contrat jdid!" the first time, "Rja3 lel terrain" after that.
 
-Users and passwords live in `worker/users.js`. Right now every friend's password is his name (`ahmed` / `ahmed`), and the admin is `dali` / `dalidali`. To change a password, make its hash and paste it into `pass`:
+Users and passwords live in `worker/users.js` (as hashes).
+
+### Passwords (keep this repo private)
+
+| Username | Password |
+|---|---|
+| dali (admin) | `dalidali` |
+| ahmed | `ahmed3` |
+| amine | `amine3` |
+| aziz | `aziz7` |
+| bourawi | `bourawi9` |
+| jasser | `jasser3` |
+| douiri | `douiri8` |
+| hamda | `hamda7` |
+| mounib | `mounib1` |
+| ibrahim | `ibrahim0` |
+| daniel | `daniel10` |
+
+If you change one, update this table too. To change a password, run this in the `kora-team-draw` folder, then push to GitHub:
+
+```powershell
+node worker/set-password.mjs ahmed NewPassword123
+```
+
+Or make the hash yourself and paste it into `pass`:
 
 ```powershell
 node -e "console.log(require('crypto').createHash('sha256').update('kora-team-draw:'+process.argv[1]).digest('hex'))" NEWPASSWORD

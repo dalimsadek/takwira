@@ -6,17 +6,18 @@
 //   pass     : SHA-256 of 'kora-team-draw:' + password. Make a new one with:
 //              node -e "console.log(require('crypto').createHash('sha256').update('kora-team-draw:'+process.argv[1]).digest('hex'))" NEWPASSWORD
 //
-// Right now every friend's password is his own name (ahmed / ahmed). Change them whenever you like.
+// Friends' passwords: his name + one digit (list in README.md). Change one with: node worker/set-password.mjs <user> <password>
 
 export const USERS = [
   { username: 'dali',    role: 'admin',  pid: 'r-dali',    pass: '944e1bd2b2170f50d48965f163a437c8995fc05dd45bfb8dc3541b1b71cd637e' }, // dalidali
-  { username: 'ahmed',   role: 'player', pid: 'r-ahmed',   pass: '873adbfeef9a8ea5097fb68d123144989f44b700a264ea97ca6d1fd0f8e8bfec' },
-  { username: 'amine',   role: 'player', pid: 'r-amine',   pass: '2f7fac99926aee7b76c0d1750325fd4db88efacd4b25b4a834e64a327d1746c7' },
-  { username: 'aziz',    role: 'player', pid: 'r-aziz',    pass: 'c9ca6c0bd2df0ab8209cb93933200b61eec8c58daa0437ffc27faacb254cb7ce' },
-  { username: 'bourawi', role: 'player', pid: 'r-bourawi', pass: 'fd487f15ab9c7e0e52096c5e7fc5e1d9db9a7d7908d5c1b027e6444503567bdb' },
-  { username: 'jasser',  role: 'player', pid: 'r-jasser',  pass: '09cfe77f83a54e213f8a02c385fbe33ff44a81c4c4d85098046bd27e4d4a1ba1' },
-  { username: 'douiri',  role: 'player', pid: 'r-douiri',  pass: '02c132dd91e9b5c0830c1bfc07c8901437ed8ff5fb88f246a6f02a9654da1c61' },
-  { username: 'hamda',   role: 'player', pid: 'r-hamda',   pass: '1ca25e0fdc09463bb718034ae46c29c2a491e5e63ff38711edbfc6bce4b4c7c7' },
-  { username: 'mounib',  role: 'player', pid: 'r-mounib',  pass: '06ef8589eb3a2ec55032c368231e6cf55377099c67ca2b77abee722c901e359f' },
-  { username: 'ibrahim', role: 'player', pid: 'r-ibrahim', pass: 'ca90c2bbe72d5d341e67aa845d5ad12c57eaade200dc16886c8ceb84c9d3ca2a' },
+  { username: 'ahmed',   role: 'player', pid: 'r-ahmed',   pass: '7cfd773777be53060e406ea146e503036ea458c793e9f8213affbed85ac56e0d' },
+  { username: 'amine',   role: 'player', pid: 'r-amine',   pass: '0e939ff8e00f1e2ece97922a4bd7bae728e500e0b37353708c228cadf0b6cb65' },
+  { username: 'aziz',    role: 'player', pid: 'r-aziz',    pass: 'f0cbf0cab5df0939eefc17e5365383cd5c4b160ab40addb79403a57f8253b9f2' },
+  { username: 'bourawi', role: 'player', pid: 'r-bourawi', pass: '3e6d5c881148e4cb9eb81015b366b0e208ad59773ec7633f908c0d9a96e6fb73' },
+  { username: 'jasser',  role: 'player', pid: 'r-jasser',  pass: 'd785b8ab2003830f57419ecbdc872043b98510fc313e8107180e5e7816c1aded' },
+  { username: 'douiri',  role: 'player', pid: 'r-douiri',  pass: '9492e4c0fa2e2935861be14efa2c005bb1516cbeccb54e6875730f3b38a1ed9d' },
+  { username: 'hamda',   role: 'player', pid: 'r-hamda',   pass: '6cce6fb012ae7fe3d0340bc8c42c1496f96fa6b8a4dd1ccdd9c0b683493dc05f' },
+  { username: 'mounib',  role: 'player', pid: 'r-mounib',  pass: '2eb1b7773e68f85cd6691d3b0e566abf1d79fdb26388371d24e238bd80176dba' },
+  { username: 'ibrahim', role: 'player', pid: 'r-ibrahim', pass: '6385287fdfe1faa4aa04dd186694df39ffd292cf65be8d6b93b42b09158b4cdd' },
+  { username: 'daniel',  role: 'player', pid: 'r-daniel',  pass: '1800a1753342e1f9e647ed32f935d79743a468468f4967963e7edb3e86812944' },
 ];
