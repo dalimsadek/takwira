@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kora Team Draw</title>
+<meta name="claude:search" content="A team generator for a group of friends, for five-a-side football and billiards, written in Tunisian darja. Add players with a photo, a 3D avatar and ratings, choose who is playing, then draw two balanced teams that drop as FIFA-style cards onto a 3D stadium pitch or pool table. Each player gets a savage Tunisian nickname and roast line, and each team gets a joke name. Similar to FIFA Ultimate Team cards, a team picker or a squad randomizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Saira+Condensed:wght@600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+<!-- Page shell only. Everything inside is filled in by js/main.js. Interface wording lives in js/ui/text.js. -->
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs><circle cx="20" cy="20" r="18" fill="url(#gb)" stroke="#060a0c" stroke-width="2"/><path d="M20 11l7 5-3 8h-8l-3-8z" fill="#060a0c"/><path d="M20 11V3M27 16l8-3M24 24l5 7M16 24l-5 7M13 16l-8-3" stroke="#060a0c" stroke-width="2"/></svg>
+      <b>Kora Team Draw</b>
+    </div>
+    <nav class="games" id="games" aria-label="Lo3ba"></nav>
+    <span class="chip" id="sync"><i></i><span>Na7mel fel squad…</span></span>
+    <span class="chip me" id="meChip" hidden><span id="meName"></span><button class="btn sm ghost" id="myCardBtn" type="button" data-t="myCard">Carta mte3i</button><button class="btn sm ghost" id="logoutBtn" type="button" data-t="logout">Okhrej</button></span>
+    <button class="btn sm lang" id="langBtn" type="button" data-t="langBtn">عربي</button>
+    <button class="btn pri sm" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="addBtn">Zid joueur</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="draw wrap" aria-labelledby="dTitle">
+    <div class="dhead">
+      <div>
+        <h1 id="dTitle">Match lyoum</h1>
+        <p id="dSub">Na7mel fel squad…</p>
+      </div>
+      <div class="acts">
+        <button class="btn pri" id="drawBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>A3mel tirage</span></button>
+        <button class="btn" id="namesBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span data-t="newNames">Asami jdod</span></button>
+        <button class="btn" id="copyBtn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span data-t="copyBtn">Copy lel groupe</span></button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="sheet a ph" id="sheetA"></div>
+      <div class="pcol">
+        <div class="board" id="board">
+          <div class="b3d" id="b3d"></div>
+          <div class="b2d" id="b2d"></div>
+          <div class="empty-p" id="boardMsg" hidden></div>
+          <span class="hint3d" id="hint3d" hidden data-t="drag"></span>
+        </div>
+        <div class="bal" id="bal" hidden></div>
+      </div>
+      <div class="sheet b ph" id="sheetB"></div>
+    </div>
+  </section>
+
+  <section class="squad wrap" aria-labelledby="sTitle">
+    <div class="shead">
+      <h2 id="sTitle" data-t="squad">El Squad</h2>
+      <span class="cnt" id="cnt"></span>
+      <button class="btn sm" id="allBtn" type="button" hidden data-t="allPlay">Kol chay yal3ab</button>
+      <button class="btn sm" id="noneBtn" type="button" hidden data-t="nonePlay">7ad ma yal3ab</button>
+      <label class="btn sm" id="avBulk" hidden data-t-title="avBulkTip"><input class="vh" type="file" id="avFiles" accept="image/png,image/webp,image/jpeg" multiple><span data-t="avBulk">Avatars 3D</span></label>
+      <button class="btn sm" id="rosterBtn" type="button" hidden>Zid mel liste</button>
+      <button class="btn sm" id="shareBtn" type="button" hidden></button>
+      <button class="btn sm ghost" id="rmSamples" type="button" hidden data-t="rmSamples">Na77i el exemples</button>
+    </div>
+    <div id="squad"><div class="blank"><p>Na7mel fel squad…</p></div></div>
+  </section>
+  <p class="foot wrap" id="foot"></p>
+</main>
+
+<dialog id="cardDlg" aria-label="Carte joueur"><div class="dl" id="cardBody"></div></dialog>
+<dialog id="editDlg" aria-labelledby="eTitle">
+  <form class="dl" id="editForm" novalidate>
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 id="eTitle" style="font-size:28px">Zid joueur</h2><button class="btn ghost sm" type="button" data-close data-t="close">Sakker</button></div>
+    <div class="f"><label for="fName" data-t="nameLabel">Esm el joueur</label><input type="text" id="fName" maxlength="28" autocomplete="off" dir="auto" required></div>
+    <div class="photo">
+      <div class="fc" id="fPrev"></div>
+      <div class="row">
+        <label class="btn sm"><input class="vh" type="file" id="fPhoto" accept="image/jpeg,image/png,image/webp,image/gif"><span data-t="photoBtn">Taswira</span></label>
+        <button class="btn sm ghost" type="button" id="fNoPhoto" data-t="remove">Na77i</button>
+      </div>
+    </div>
+    <div class="photo">
+      <div class="fc av3" id="fAvPrev"></div>
+      <div class="row">
+        <label class="btn sm"><input class="vh" type="file" id="fAv" accept="image/png,image/webp,image/jpeg"><span data-t="av3dBtn">Avatar 3D</span></label>
+        <button class="btn sm ghost" type="button" id="fNoAv" data-t="remove">Na77i</button>
+        <small data-t="av3dHint">PNG b fond transparent ykoun a7sen.</small>
+      </div>
+    </div>
+    <div class="f" id="fStats"></div>
+    <div class="derived" id="fDerived"></div>
+    <div class="dfoot">
+      <button class="btn danger ghost" type="button" id="fDel" data-t="del">Fasakh el joueur</button>
+      <button class="btn pri" type="submit" id="fSave" data-t="save">Sajjel</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

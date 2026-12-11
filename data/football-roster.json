@@ -1,0 +1,12 @@
+[
+  { "id": "ahmed",   "name": "Ahmed",   "gk": 40, "def": 60, "att": 70, "photo": "photos/ahmed.jpg" },
+  { "id": "amine",   "name": "Amine",   "gk": 40, "def": 80, "att": 60, "photo": "photos/amine.jpg" },
+  { "id": "aziz",    "name": "Aziz",    "gk": 40, "def": 40, "att": 50, "photo": "photos/aziz.jpg" },
+  { "id": "bourawi", "name": "Bourawi", "gk": 40, "def": 50, "att": 40, "photo": "photos/bourawi.jpg" },
+  { "id": "dali",    "name": "Dali",    "gk": 40, "def": 40, "att": 50, "photo": "photos/dali.jpg" },
+  { "id": "jasser",  "name": "Jasser",  "gk": 40, "def": 40, "att": 50, "photo": "photos/jasser.jpg" },
+  { "id": "douiri",  "name": "Douiri",  "gk": 40, "def": 40, "att": 30, "photo": "photos/douiri.jpg" },
+  { "id": "hamda",   "name": "Hamda",   "gk": 40, "def": 50, "att": 30, "photo": "photos/hamda.jpg" },
+  { "id": "mounib",  "name": "Mounib",  "gk": 40, "def": 50, "att": 50, "photo": "photos/mounib.jpg" },
+  { "id": "ibrahim", "name": "Ibrahim", "gk": 40, "def": 60, "att": 70, "photo": "photos/ibrahim.jpg" }
+]

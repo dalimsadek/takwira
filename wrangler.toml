@@ -1,0 +1,14 @@
+# Cloudflare deployment: one Worker serves the app (static files) and the /api backend.
+# Steps are in README.md, section "Host it on Cloudflare".
+name = "kora-team-draw"
+main = "worker/index.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kora-team-draw"
+database_id = "15ec6a5d-3a2b-4c9a-bd55-694f17803232"

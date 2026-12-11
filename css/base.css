@@ -1,0 +1,98 @@
+/* VOICE: matchday night, FIFA Ultimate Team menus, banter in darja
+   IDEA: a game menu around a live 3D board (stadium or pool hall) with collectible player cards
+   PICTURE: the 3D board itself, cards dropping onto the pitch on every draw
+   COLOUR and TYPE: night stadium black-green, Tunisian red vs electric blue sides, gold/silver/bronze cards; Saira Condensed + Barlow
+   LAYOUT: draw bar, then sheet | 3D board | sheet, then the squad grid. One dark look by design (it is a game). */
+:root{color-scheme:dark;
+  --bg:#060a0c;--panel:rgba(255,255,255,.045);--panelSolid:#10181b;--panel2:rgba(255,255,255,.08);
+  --ink:#eef3ef;--muted:#94a59b;--line:rgba(255,255,255,.11);
+  --red:#e8283f;--blue:#2f63ff;--gold:#f2c14e;--focus:#f2c14e;
+  --warnBg:rgba(242,193,78,.12);--warnInk:#f2c14e;
+  --display:"Saira Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(ellipse 80% 50% at 50% -8%,rgba(242,193,78,.13),transparent 70%),radial-gradient(ellipse 50% 40% at 100% 10%,rgba(47,99,255,.12),transparent 70%),radial-gradient(ellipse 50% 40% at 0 10%,rgba(232,40,63,.12),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,transform .1s}
+.btn:hover{background:var(--panel2)}.btn:active{transform:scale(.97)}.btn svg{width:18px;height:18px;flex:none}
+.btn.pri{background:linear-gradient(180deg,#ff3d52,#c8162c);border-color:#ff5a6c;color:#fff;box-shadow:0 6px 20px -8px rgba(232,40,63,.8),inset 0 1px 0 rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.04em;font-family:var(--display);font-size:18px;font-weight:700}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.pri:disabled{filter:grayscale(.8)}
+.btn.ghost{background:transparent}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn.pri.sm{font-size:15px}.btn.danger{color:#ff6b7c}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(6,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#060a0c}
+.top .wrap{display:flex;align-items:center;gap:10px 14px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font:800 26px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(180deg,#fff,#f2c14e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand svg{width:34px;height:34px}
+.games{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.games button{min-height:36px;padding:0 14px;border:0;border-radius:9px;background:none;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.games button[aria-pressed=true]{background:linear-gradient(180deg,#f7d57a,#d9a21f);color:#1a1200}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:4px 10px;border:1px solid var(--line);border-radius:99px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--muted)}.chip.ok i{background:#2ee06a;box-shadow:0 0 8px #2ee06a}.chip.warn i{background:#f2c14e}
+
+/* draw section */
+.draw{padding-block:24px 8px}
+.dhead{display:flex;flex-wrap:wrap;align-items:end;gap:12px 16px;margin-bottom:16px}
+.dhead h1{font-size:clamp(36px,5.5vw,56px);text-transform:uppercase;letter-spacing:.02em}.dhead>div:first-child{margin-right:auto}
+.dhead p{margin:4px 0 0;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.pcol{display:grid;gap:12px}
+
+/* squad */
+.squad{padding-block:28px 48px}
+.shead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
+.shead h2{font-size:36px;margin-right:auto;text-transform:uppercase}.shead .cnt{color:var(--muted);font-size:15px}
+.blank{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:32px 20px;text-align:center;display:grid;gap:12px;justify-items:center}
+.blank p{margin:0;color:var(--muted);max-width:52ch}
+.foot{color:var(--muted);font-size:13px;padding-bottom:32px;max-width:90ch}
+
+/* dialogs + forms */
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--panelSolid);color:var(--ink);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+dialog::backdrop{background:rgba(2,4,6,.72);backdrop-filter:blur(4px)}
+#cardDlg{background:transparent;border:0;box-shadow:none;width:min(400px,calc(100vw - 24px));overflow:visible}
+.dl{padding:20px;display:grid;gap:16px}.dl .x{justify-self:end;margin:-8px -8px -8px 0}
+#cardDlg .dl{padding:8px}
+.f{display:grid;gap:6px}.f label,.lbl{font-weight:600;font-size:14px}
+.f input[type=text]{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:16px}
+.photo{display:flex;align-items:center;gap:14px}
+.photo .fc{width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--panel2);flex:none;border:1px solid var(--line)}
+.photo .fc.av3{border-radius:14px;background:linear-gradient(160deg,#2a3440,#151c22)}
+.photo .fc.av3 img{object-fit:contain}
+.photo label.btn:focus-within{outline:3px solid var(--focus)}
+.photo small{display:block;color:var(--muted);font-size:13px;width:100%}
+.sl{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;align-items:center;gap:10px}
+.sl input{width:100%;accent-color:var(--gold);height:32px}.sl output{font:800 22px var(--display);text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
+.derived{font-size:14px;color:var(--muted)}
+.dfoot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+textarea{width:100%;min-height:220px;font:14px/1.4 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f2c14e;color:#1a1200;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:20;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.fc img,.fc svg{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Arabic script: Cairo for everything, right-to-left text. The board area stays left-to-right
+   so team red's sheet sits on the same side as team red on the board. */
+:root[lang=ar]{--display:"Cairo","Saira Condensed",Arial,sans-serif;--body:"Cairo","Barlow",system-ui,sans-serif}
+:root[lang=ar] h1,:root[lang=ar] h2,:root[lang=ar] h3,:root[lang=ar] .btn.pri,:root[lang=ar] .games button{letter-spacing:0}
+:root[lang=ar] .stage,:root[lang=ar] .br{direction:ltr}
+:root[lang=ar] .stage .sheet,:root[lang=ar] .stale{direction:rtl}
+.lang{font-family:"Cairo","Barlow",sans-serif;min-width:64px}
+:root[lang=ar] .lang{font-family:"Barlow",sans-serif}
+
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pcol{grid-column:1/-1;order:-1}}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.sl{grid-template-columns:90px minmax(0,1fr) 36px}.brand b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+.pick{background:var(--panelSolid);border-radius:16px;max-width:520px}.pick h3{margin:0;font-size:24px}.pick p{margin:0;color:var(--muted);font-size:14px}
+.pick ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:52vh;overflow:auto}
+.pick label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);cursor:pointer}.pick label:has(input:checked){background:rgba(242,193,78,.16);outline:1px solid var(--gold)}
+.pick .fc{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none}.pick .fc img,.pick .fc svg{width:100%;height:100%;object-fit:cover}

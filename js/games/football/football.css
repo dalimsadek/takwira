@@ -1,0 +1,5 @@
+/* Football pitch: mown stripes, landscape on wide screens, upright on phones */
+.board.football{aspect-ratio:16/10;background:repeating-linear-gradient(90deg,#2f7f3c 0 10%,#29733a 10% 20%)}
+@media(max-width:600px){
+  .board.football{aspect-ratio:10/14;background:repeating-linear-gradient(0deg,#2f7f3c 0 10%,#29733a 10% 20%)}
+}

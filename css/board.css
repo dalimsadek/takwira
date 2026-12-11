@@ -1,0 +1,48 @@
+/* Shared pieces of every game board: the box, player tokens, team sheets and balance bars.
+   Each game adds its own look (pitch, table…) in its own css file under js/games/<id>/ */
+.board{position:relative;max-width:100%;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 10px 30px -18px rgba(0,0,0,.5)}
+.board svg.mk{position:absolute;inset:0;width:100%;height:100%}
+.b2d{position:absolute;inset:0}
+.board.is3d{aspect-ratio:16/9;background:#05090d;border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 0 1px rgba(242,193,78,.08)}
+.b3d{position:absolute;inset:0}.b3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.hint3d{position:absolute;right:10px;bottom:10px;font-size:12px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:3px 9px;border-radius:99px;pointer-events:none}
+@media(max-width:600px){.board.is3d{aspect-ratio:4/5}}
+.empty-p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#fff}
+.empty-p div{background:rgba(0,0,0,.35);padding:16px 20px;border-radius:12px;max-width:34ch;font-weight:500}
+
+.tok{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;animation:fly .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:var(--d,0ms);width:96px;--side:var(--red)}
+.tok.b{--side:var(--blue)}
+@keyframes fly{from{left:50%;top:50%;opacity:0;transform:translate(-50%,-50%) scale(.3)}}
+.tok .fc{width:54px;height:54px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 3px var(--side),0 6px 14px rgba(0,0,0,.35);background:#fff;transition:transform .15s}
+.tok:hover .fc{transform:scale(1.06)}
+.tok .tn{font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:6px;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tok .tr{font-size:11px;font-weight:600;color:#fff;opacity:.9;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.sheet .sh{display:flex;align-items:start;gap:8px}
+.sheet h2{font-size:24px;flex:1}.sheet.a h2{color:var(--red)}.sheet.b h2{color:var(--blue)}
+.kit{width:14px;height:14px;border-radius:4px;margin-top:6px;flex:none}.a .kit{background:var(--red)}.b .kit{background:var(--blue)}
+.sheet .meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.sheet.ph{color:var(--muted);font-size:14px}
+.roster{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.roster button{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;background:none;border:0;padding:6px;border-radius:10px;cursor:pointer;text-align:left}
+.roster button:hover{background:var(--panel2)}
+.roster .fc{width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--panel2)}
+.roster .nm{display:grid;line-height:1.2}.roster .nm b,.roster .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster .nm small{color:var(--muted)}
+.rl{font:700 13px var(--display);letter-spacing:.04em;padding:2px 7px;border-radius:6px;background:var(--panel2);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.bal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.bal .bh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
+.bal .bh b{font:800 22px var(--display);color:var(--ink)}
+.br{display:grid;grid-template-columns:32px minmax(0,1fr) 48px minmax(0,1fr) 32px;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px}
+.br .bl{text-align:center;font:700 13px var(--display);letter-spacing:.05em;color:var(--muted)}
+.br .v1{text-align:right}
+.bt{height:10px;border-radius:5px;background:var(--panel2);display:flex;overflow:hidden}.bt.l{justify-content:flex-end}
+.bt i{display:block;height:100%;border-radius:5px;transition:width .5s}.bt.l i{background:var(--red)}.bt.r i{background:var(--blue)}
+.stale{font-size:13px;color:var(--warnInk);background:var(--warnBg);padding:6px 10px;border-radius:8px}
+
+@media(max-width:600px){.tok{width:84px}.tok .fc{width:44px;height:44px}.tok .tn{font-size:11px;max-width:84px}}
+@media(prefers-reduced-motion:reduce){.tok{animation:none}.tok .fc,.bt i{transition:none}}
+.sheet .ren{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line,rgba(255,255,255,.14));background:rgba(255,255,255,.06);color:inherit;cursor:pointer;font-size:15px;line-height:1}.sheet .ren:hover{background:rgba(255,255,255,.14)}
+.sheet .tname{flex:1;min-width:0;font:inherit;font-family:'Saira Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;padding:2px 8px;border-radius:8px;border:2px solid currentColor;background:rgba(0,0,0,.35);color:#fff}.sheet.a .tname{border-color:var(--red)}.sheet.b .tname{border-color:var(--blue)}

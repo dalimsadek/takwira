@@ -1,0 +1,3 @@
+/* Pool table: blue-green felt inside a wooden rail */
+.board.billiards{aspect-ratio:2/1;background:radial-gradient(ellipse at center,#178a7a 0%,#0f6f63 70%,#0b5a50 100%);border:14px solid #6b3f1f;box-shadow:inset 0 0 0 3px #0a4a42,0 10px 30px -18px rgba(0,0,0,.5);border-radius:18px}
+@media(max-width:600px){.board.billiards{aspect-ratio:10/16}}

@@ -1,0 +1,88 @@
+/* Login screen, account chip, and the FIFA-style walkout after login. */
+body.locked{overflow:hidden}
+
+/* ---- login ---- */
+.login{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(47,99,255,.28),transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(232,40,63,.25),transparent 55%),repeating-linear-gradient(90deg,#0d2414 0 60px,#0b2011 60px 120px);
+  transition:opacity .45s}
+.login.out{opacity:0}
+.lcard{width:min(380px,100%);display:grid;gap:14px;padding:26px;border-radius:20px;background:rgba(10,15,18,.92);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lbrand{display:flex;align-items:center;gap:10px;font:800 18px var(--display);text-transform:uppercase;letter-spacing:.04em}.lbrand svg{width:30px;height:30px}
+.lcard h1{margin:0;font-size:34px}
+.lcard p{margin:0;color:var(--muted);font-size:14px}
+.lcard input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:16px;color:inherit}.lcard input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.lerr{color:#ff6b7c!important;font-weight:600}
+.lcard .btn{min-height:48px;font-size:17px}
+
+/* ---- who is logged in ---- */
+.me{display:inline-flex;align-items:center;gap:6px}
+.me b{font-weight:700}
+
+/* ---- walkout ---- */
+.wo{position:fixed;inset:0;z-index:1000;overflow:hidden;display:grid;place-items:center;background:#020405;color:#fff;cursor:pointer;
+  animation:woIn .35s ease-out both;transition:opacity .5s}
+.wo.wo-out{opacity:0}
+.wo-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(242,193,78,.35),transparent 45%);opacity:0;animation:woFlash 1.2s 2.65s ease-out both}
+.wo.silver .wo-bg{background:radial-gradient(circle at 50% 55%,rgba(220,230,240,.35),transparent 45%)}
+.wo.bronze .wo-bg{background:radial-gradient(circle at 50% 55%,rgba(205,127,50,.38),transparent 45%)}
+.wo-beam{position:absolute;top:-20%;width:46vmax;height:140%;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 75%);filter:blur(6px);opacity:0;transform-origin:50% 0;animation:woBeam 4s .1s ease-in-out infinite alternate,woFade .8s .1s both}
+.wo-beam.l{left:2%;--a:-24deg;--b:-6deg;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+.wo-beam.r{right:2%;--a:24deg;--b:6deg;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);animation-delay:.3s,.1s}
+.side-a .wo-beam{background:linear-gradient(180deg,rgba(232,40,63,.35),rgba(232,40,63,0) 75%)}
+.side-b .wo-beam{background:linear-gradient(180deg,rgba(47,99,255,.38),rgba(47,99,255,0) 75%)}
+
+.wo-tag{position:absolute;top:9%;left:0;right:0;text-align:center;font:800 clamp(22px,4vw,40px) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);opacity:0;animation:woFade .6s .2s both}
+.wo-pos,.wo-ovr{position:absolute;font:800 clamp(110px,24vw,240px)/1 var(--display);letter-spacing:.02em;opacity:0;text-shadow:0 0 40px rgba(255,255,255,.35)}
+.wo-pos{animation:woPop 1.05s .55s both}
+.wo-ovr{color:var(--gold);text-shadow:0 0 50px rgba(242,193,78,.7);animation:woPop 1.05s 1.6s both}
+.wo.silver .wo-ovr{color:#e6edf3;text-shadow:0 0 50px rgba(230,237,243,.6)}
+.wo.bronze .wo-ovr{color:#e09a5a;text-shadow:0 0 50px rgba(224,154,90,.6)}
+
+.wo-card{position:relative;width:min(300px,72vw);opacity:0;animation:woCard 1.1s 2.7s cubic-bezier(.2,.9,.25,1.15) both;transition:transform .6s,opacity .5s}
+.wo-card .x,.wo-card .cardacts{display:none!important}
+.wo-card .bigbox{margin:0 auto}
+
+.wo-spark{position:absolute;inset:0;pointer-events:none}
+.wo-spark i{position:absolute;left:50%;top:55%;width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:0;animation:woSpark 1.6s 2.8s ease-out both}
+.wo-spark i:nth-child(3n){background:#fff}.wo-spark i:nth-child(4n){width:4px;height:4px}
+.wo-spark i:nth-child(1){--x:-38vw;--y:-30vh}.wo-spark i:nth-child(2){--x:35vw;--y:-34vh}.wo-spark i:nth-child(3){--x:-30vw;--y:28vh}.wo-spark i:nth-child(4){--x:32vw;--y:30vh}
+.wo-spark i:nth-child(5){--x:-12vw;--y:-42vh}.wo-spark i:nth-child(6){--x:14vw;--y:-40vh}.wo-spark i:nth-child(7){--x:-44vw;--y:2vh}.wo-spark i:nth-child(8){--x:44vw;--y:-4vh}
+.wo-spark i:nth-child(9){--x:-22vw;--y:40vh}.wo-spark i:nth-child(10){--x:24vw;--y:42vh}.wo-spark i:nth-child(11){--x:-5vw;--y:-46vh}.wo-spark i:nth-child(12){--x:6vw;--y:46vh}
+.wo-spark i:nth-child(13){--x:-40vw;--y:-14vh}.wo-spark i:nth-child(14){--x:40vw;--y:16vh}.wo-spark i:nth-child(15){--x:-26vw;--y:-20vh}.wo-spark i:nth-child(16){--x:27vw;--y:-22vh}
+.wo-spark i:nth-child(17){--x:-18vw;--y:22vh}.wo-spark i:nth-child(18){--x:19vw;--y:20vh}
+
+.wo-team{position:absolute;inset:auto 0 0;padding:0 16px 6vh;display:grid;justify-items:center;gap:10px;text-align:center;opacity:0;pointer-events:none;transform:translateY(30px);transition:opacity .5s .25s,transform .5s .25s}
+.wo-team h2{margin:0;font-size:clamp(26px,4.5vw,44px)}
+.side-a .wo-team h2{color:var(--red)}.side-b .wo-team h2{color:var(--blue)}
+.wo-team p{margin:0;color:var(--muted)}
+.wo-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+.wom{width:96px;padding:8px 6px 10px;border-radius:14px 14px 18px 18px;display:grid;justify-items:center;gap:4px;color:#1d1405;
+  background:linear-gradient(160deg,#fff1b8,#e2b23f 55%,#a87a1c);box-shadow:0 10px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(20px)}
+.wom.silver{background:linear-gradient(160deg,#f6f9fb,#c3ccd4 55%,#8b96a1);color:#151b20}
+.wom.bronze{background:linear-gradient(160deg,#f7d3ad,#c8834a 55%,#7f4a22);color:#1f1007}
+.wom .wo-o{justify-self:start;font:800 22px/1 var(--display)}.wom .wo-o small{display:block;font-size:11px}
+.wom .wo-f{width:58px;height:58px;border-radius:50%;overflow:hidden;background:rgba(0,0,0,.15)}.wom .wo-f img,.wom .wo-f svg{width:100%;height:100%;object-fit:cover}
+.wom b{font:800 14px var(--display);text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wom.me{outline:3px solid #fff;box-shadow:0 0 0 6px rgba(242,193,78,.35),0 14px 30px rgba(0,0,0,.6)}
+
+/* end state: big card goes up and away, the team row comes in */
+.wo.wo-end .wo-pos,.wo.wo-end .wo-ovr{display:none}
+.wo.wo-end .wo-card{animation:none;opacity:0;transform:translateY(-30vh) scale(.5)}
+.wo.wo-end .wo-team{opacity:1;pointer-events:auto;transform:none}
+.wo.wo-end .wom{animation:woMate .45s calc(.35s + var(--i, 0) * .09s) ease-out both}
+.wo.wo-end .wom.me{animation:woDrop .75s 1s cubic-bezier(.2,1.4,.4,1) both}
+.wo-row .wom:nth-child(1){--i:0}.wo-row .wom:nth-child(2){--i:1}.wo-row .wom:nth-child(3){--i:2}.wo-row .wom:nth-child(4){--i:3}.wo-row .wom:nth-child(5){--i:4}
+
+@keyframes woIn{from{opacity:0}to{opacity:1}}
+@keyframes woFade{from{opacity:0}to{opacity:1}}
+@keyframes woBeam{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+@keyframes woFlash{0%{opacity:0}15%{opacity:1}100%{opacity:.55}}
+@keyframes woPop{0%{opacity:0;transform:scale(1.8);filter:blur(10px)}22%{opacity:1;transform:scale(1);filter:none}78%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(.7)}}
+@keyframes woCard{0%{opacity:0;transform:translateY(25vh) scale(.25) rotateY(900deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes woSpark{0%{opacity:0;transform:translate(-50%,-50%)}10%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y)))}}
+@keyframes woMate{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes woDrop{0%{opacity:0;transform:translateY(-55vh) scale(1.6) rotate(-8deg)}70%{opacity:1}100%{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .wo *,.wo{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}
+}

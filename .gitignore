@@ -1,0 +1,5 @@
+# local test database (dev/server.mjs) and tool folders
+dev/local.sqlite*
+.wrangler/
+node_modules/
+.dev.vars

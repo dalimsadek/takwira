@@ -1,0 +1,10 @@
+worker
+wrangler.toml
+.wrangler
+.assetsignore
+.gitignore
+.git
+.github
+node_modules
+README.md
+dev
