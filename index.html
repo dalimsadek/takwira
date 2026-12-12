@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/board.css">
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/matches.css">
 </head>
 <body>
 <!-- Page shell only. Everything inside is filled in by js/main.js. Interface wording lives in js/ui/text.js. -->
@@ -30,6 +31,11 @@
 </header>
 
 <main>
+  <nav class="views wrap" id="views" hidden aria-label="Sections">
+    <button type="button" data-view="draw" aria-pressed="true"><span aria-hidden="true">⚽</span><span data-t="viewDraw">Tirage</span></button>
+    <button type="button" data-view="matches" aria-pressed="false"><span aria-hidden="true">🏆</span><span data-t="viewMatches">Matchet</span><i class="vbadge" id="vBadge" hidden></i></button>
+  </nav>
+  <div id="drawView">
   <section class="draw wrap" aria-labelledby="dTitle">
     <div class="dhead">
       <div>
@@ -71,6 +77,8 @@
     <div id="squad"><div class="blank"><p>Na7mel fel squad…</p></div></div>
   </section>
   <p class="foot wrap" id="foot"></p>
+  </div>
+  <section class="mv wrap" id="matchView" hidden aria-label="Matchet"></section>
 </main>
 
 <dialog id="cardDlg" aria-label="Carte joueur"><div class="dl" id="cardBody"></div></dialog>
@@ -101,6 +109,7 @@
     </div>
   </form>
 </dialog>
+<dialog id="matchDlg" class="wide" aria-label="Match"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

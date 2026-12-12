@@ -20,4 +20,7 @@ export const USERS = [
   { username: 'mounib',  role: 'player', pid: 'r-mounib',  pass: '2eb1b7773e68f85cd6691d3b0e566abf1d79fdb26388371d24e238bd80176dba' },
   { username: 'ibrahim', role: 'player', pid: 'r-ibrahim', pass: '6385287fdfe1faa4aa04dd186694df39ffd292cf65be8d6b93b42b09158b4cdd' },
   { username: 'daniel',  role: 'player', pid: 'r-daniel',  pass: '1800a1753342e1f9e647ed32f935d79743a468468f4967963e7edb3e86812944' },
+  { username: 'skander', role: 'player', pid: 'r-skander', pass: '08d1ceeb2fc06577f5fc19831fac8e63f30c076e1d5f5ef1295a3928ffb57fc6' },
+  { username: 'radhi',   role: 'player', pid: 'r-radhi',   pass: 'f87153cc3f6d6cebba0712e3b392e11570602c37de2f2b82751b849bd973b5b5' },
+  { username: 'bmohamed', role: 'player', pid: 'r-bmohamed', pass: 'da328fda068b3437e4125bf22eaf96bfb210851b97f8484d3db3fa6bb66723b8' },
 ];

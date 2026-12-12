@@ -12,11 +12,14 @@
 //
 // Permissions are checked here, on the server:
 //   admin  → everything
-//   player → only his own card (players/<pid>, or games/<game>/players/<pid | f-pid>),
-//            and only the ratings and the photo. He cannot add, delete, draw or rename.
+//   player → his own card (players/<pid>, or games/<game>/players/<pid | f-pid>): the photo only.
+//            His level comes from his friends' votes, so he cannot set his own ratings.
+//            His own vote for a match he took part in (votes/<mid>__<his card>), until everyone has voted.
+//            He cannot add, delete, draw or rename.
+//   Other people's votes stay hidden (only "has voted") until every voter of that match has voted.
 import { USERS } from './users.js';
+import { cleanMatch, votersOf, playersOf, snap } from '../js/core/matches.js';
 
-const STAT_KEYS = ['gk', 'def', 'att', 'aim', 'power', 'safety'];
 const MAX_DOC = 200_000, MAX_BLOB = 1_900_000, SESSION_DAYS = 60;
 const enc = new TextEncoder();
 
@@ -79,13 +82,9 @@ function ownCard(user, col, id) {
   return false;
 }
 
-/** What a player is allowed to change: ratings 1–99 and the photo. */
+/** What a player is allowed to change on his card: the photo. */
 function playerPatch(data) {
   const out = {};
-  for (const k of STAT_KEYS) if (k in data) {
-    const n = Math.round(Number(data[k]));
-    if (Number.isFinite(n)) out[k] = Math.min(99, Math.max(1, n));
-  }
   if ('photo' in data) {
     const ph = String(data.photo || '');
     if (ph === '' || /^\/_blob\/[\w-]{8,64}$/.test(ph)) { out.photo = ph; out.photoId = ph ? ph.slice(7) : ''; }
@@ -107,15 +106,96 @@ async function login(req, env) {
   return json({ token: await makeToken(env, user), user: publicUser(user), first: !seen });
 }
 
-async function sync(url, env) {
+async function readCol(env, c) {
+  const { results } = await env.DB.prepare('SELECT id, data FROM docs WHERE col = ?').bind(c).all();
+  const out = {};
+  for (const r of results) { try { out[r.id] = JSON.parse(r.data); } catch (e) { /* skip broken row */ } }
+  return out;
+}
+
+/** Matches whose every voter has voted. */
+function finishedMatches(matchDocs, voteDocs) {
+  const done = new Set();
+  for (const [mid, m] of Object.entries(matchDocs)) {
+    const voters = votersOf(cleanMatch(m, mid));
+    const by = new Set(Object.values(voteDocs).filter(v => v && v.mid === mid).map(v => v.by));
+    if (voters.length && voters.every(id => by.has(id))) done.add(mid);
+  }
+  return done;
+}
+
+/** His card ids: the roster id, its Billard copy, and any card whose name is his username. */
+async function cardsOf(env, user) {
+  const ids = new Set([user.pid, 'f-' + user.pid]);
+  const players = await readCol(env, 'players');
+  for (const [id, p] of Object.entries(players)) if (p && letters(p.name) === letters(user.username)) ids.add(id);
+  return ids;
+}
+
+async function sync(url, env, user) {
   const cols = url.searchParams.getAll('c').filter(validCol).slice(0, 12);
   const out = {};
-  for (const c of cols) {
-    const { results } = await env.DB.prepare('SELECT id, data FROM docs WHERE col = ?').bind(c).all();
-    out[c] = {};
-    for (const r of results) { try { out[c][r.id] = JSON.parse(r.data); } catch (e) { /* skip broken row */ } }
+  for (const c of cols) if (c !== 'inbox') out[c] = await readCol(env, c);
+  const wantsInbox = cols.includes('inbox');
+  if (out.votes || wantsInbox) {
+    const votes = { ...(out.votes || await readCol(env, 'votes')) };   // untouched copy: out.votes gets cleaned below
+    const finished = finishedMatches(out.matches || await readCol(env, 'matches'), votes);
+    if (out.votes) for (const [id, v] of Object.entries(out.votes)) {
+      if (!v) continue;
+      if (v.uid === user.username) continue;                                   // his own vote, comments included
+      if (user.role !== 'admin' && !finished.has(v.mid)) { out.votes[id] = { mid: v.mid, by: v.by, done: true }; continue; }   // "voted", not how
+      const { c, ...rest } = v; out.votes[id] = rest;                          // comments are for their target only
+    }
+    if (wantsInbox) {
+      // comments written to him, after the match is over, without who wrote them (shuffled by sorting on the text)
+      const mine = await cardsOf(env, user), list = [];
+      for (const v of Object.values(votes)) {
+        if (!v || !v.c || !finished.has(v.mid)) continue;
+        for (const [to, text] of Object.entries(v.c)) if (mine.has(to) && text) list.push({ mid: v.mid, to, text });
+      }
+      list.sort((x, y) => x.mid.localeCompare(y.mid) || x.text.localeCompare(y.text));
+      out.inbox = Object.fromEntries(list.map((x, i) => [`${x.mid}-${i}`, x]));
+    }
   }
   return json({ cols: out, t: Date.now() });
+}
+
+const letters = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** A player's vote: only his own, only for a match he is in, only until everyone has voted. */
+async function putVote(env, user, where, data) {
+  const mid = String(data.mid || ''), by = String(data.by || '');
+  if (where.id !== `${mid}__${by}`) return fail(400, 'invalid_argument', 'Vote id must be <match>__<voter>');
+  const mrow = await env.DB.prepare('SELECT data FROM docs WHERE col = ? AND id = ?').bind('matches', mid).first();
+  if (!mrow) return fail(404, 'not_found', 'No such match');
+  const m = cleanMatch(JSON.parse(mrow.data), mid);
+  if (user.role !== 'admin') {
+    let his = by === user.pid;
+    if (!his) {   // his card was added by hand (random id): accept it when its name is his username
+      const card = await env.DB.prepare('SELECT data FROM docs WHERE col = ? AND id = ?').bind('players', by).first();
+      his = !!card && letters(JSON.parse(card.data).name) === letters(user.username);
+    }
+    if (!his) return fail(403, 'permission_denied', 'Only your own vote');
+    const voters = votersOf(m);
+    if (!voters.includes(by)) return fail(403, 'permission_denied', 'You are not a voter of this match');
+    const votes = await readCol(env, 'votes');
+    const already = new Set(Object.values(votes).filter(v => v && v.mid === mid).map(v => v.by));
+    if (already.has(by) && voters.every(id => already.has(id))) return fail(403, 'closed', 'Everyone voted: results are final');
+  }
+  const plays = playersOf(m), r = {};
+  for (const id of plays) if (id !== by && data.r && data.r[id] != null) { const s = snap(data.r[id]); if (s) r[id] = s; }
+  const pick = id => (plays.includes(id) && id !== by) ? id : '';
+  const oldRow = await env.DB.prepare('SELECT data FROM docs WHERE col = ? AND id = ?').bind('votes', where.id).first();
+  const old = oldRow ? JSON.parse(oldRow.data) : null;
+  // who owns this vote: the player himself; when the admin fixes someone else's vote, it stays that person's
+  const uid = (user.role !== 'admin' || by === user.pid) ? user.username : (old ? old.uid || '' : String(data.uid || ''));
+  // private comments: one short line per player, only the player it is about will read it
+  let c = {};
+  if (data.c && typeof data.c === 'object') {
+    for (const id of plays) if (id !== by && typeof data.c[id] === 'string') { const t = data.c[id].replace(/\s+/g, ' ').trim().slice(0, 140); if (t) c[id] = t; }
+  } else if (user.role === 'admin' && old && old.c) c = old.c;   // the admin fixing notes never sees nor drops them
+  const fixing = user.role === 'admin' && old && old.uid && old.uid !== user.username;
+  return { mid, by, r, gk: pick(data.gk), def: pick(data.def), c, uid, ts: Date.now(), ...(fixing ? { fixed: true } : {}) };
 }
 
 async function putDoc(req, env, user) {
@@ -123,7 +203,11 @@ async function putDoc(req, env, user) {
   const where = splitPath(body.path);
   if (!where || !body.data || typeof body.data !== 'object' || Array.isArray(body.data)) return fail(400, 'invalid_argument', 'Bad path or data');
   let data = body.data;
-  if (user.role !== 'admin') {
+  if (where.col === 'votes') {
+    const v = await putVote(env, user, where, data);
+    if (v instanceof Response) return v;
+    data = v;
+  } else if (user.role !== 'admin') {
     if (!ownCard(user, where.col, where.id)) return fail(403, 'permission_denied', 'Only your own card');
     const row = await env.DB.prepare('SELECT data FROM docs WHERE col = ? AND id = ?').bind(where.col, where.id).first();
     if (!row) return fail(403, 'permission_denied', 'Your card is not in this squad yet');
@@ -185,7 +269,7 @@ export default {
       const user = await readToken(env, req);
       if (!user) return fail(401, 'unauthenticated', 'Log in first');
       if (p === '/api/me') return json({ user: publicUser(user) });
-      if (p === '/api/sync' && m === 'GET') return sync(url, env);
+      if (p === '/api/sync' && m === 'GET') return sync(url, env, user);
       if (p === '/api/doc' && m === 'PUT') return putDoc(req, env, user);
       if (p === '/api/doc' && m === 'DELETE') return deleteDoc(url, env, user);
       if (p === '/api/blob' && m === 'POST') return putBlob(req, env, user);

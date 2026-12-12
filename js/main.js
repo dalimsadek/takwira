@@ -18,6 +18,10 @@ import { getLang, setLang, tr, nickOf, teamName, setBanter, newTeamNames } from 
 import { GAMES, findGame } from './games/index.js';
 import { showLogin } from './ui/login.js';
 import { playWalkout } from './ui/walkout.js';
+import { MatchStore, playerStats, votersOf } from './core/matches.js';
+import { createMatchesUI } from './ui/matches.js';
+import { newBadges, markBadges, playBadges } from './ui/profile.js';
+import { level, level99, fmt, ten, forDraw } from './core/level.js';
 
 const portrait = matchMedia('(max-width:600px)');
 const cardDlg = $('#cardDlg');
@@ -26,11 +30,54 @@ let caps = { db: null, assets: null, auth: null }, game = null, store = null, ro
 /* ---------- who is using the app ----------
    No login (claude.ai artifact, or this browser only): everyone can change everything.
    With login (own backend, e.g. Cloudflare): admin changes everything, a player only his own card. */
-let me = null, pendingWalkout = null;
+let me = null, pendingWalkout = null, matchStore = null, view = 'draw';
 const isAdmin = () => !caps.auth || me?.role === 'admin';
 function mineId() {
   if (!me || !store) return null;
-  return store.byId.has(me.pid) ? me.pid : store.byId.has('f-' + me.pid) ? 'f-' + me.pid : null;
+  if (store.byId.has(me.pid)) return me.pid;
+  if (store.byId.has('f-' + me.pid)) return 'f-' + me.pid;
+  // a card added by hand (random id) whose name is his username, e.g. "B.Mohamed" for bmohamed
+  const n = letters(me.username), p = store.players.find(x => letters(x.name) === n);
+  return p ? p.id : null;
+}
+const letters = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/* ---------- real matches and votes (football only) ---------- */
+const hasMatches = () => !!game && game.id === 'football';
+const matchesUI = createMatchesUI({
+  getStore: () => (hasMatches() ? store : null), getMatches: () => matchStore, getGame: () => game,
+  getMe: () => ({ auth: !!caps.auth, admin: isAdmin(), voter: hasMatches() ? mineId() : null }),
+});
+function onMatches() {
+  if (hasMatches() && store) store.setPeer(playerStats(matchStore.matches, matchStore.votes));   // re-renders everything
+  else renderMatches();
+}
+function renderMatches() {
+  const on = hasMatches(), v = on ? view : 'draw';
+  $('#views').hidden = !on;
+  $('#drawView').hidden = v !== 'draw'; $('#matchView').hidden = v !== 'matches';
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
+  // red badge: matches where I still have to vote
+  const id = on && caps.auth ? mineId() : null, ms = matchStore;
+  let todo = 0;
+  if (id && ms && ms.ready) for (const m of ms.matches) {
+    const voters = votersOf(m);
+    if (voters.includes(id) && !ms.voteOf(m.id, id)) todo++;
+  }
+  $('#vBadge').hidden = !todo; $('#vBadge').textContent = todo;
+  matchesUI.render();
+  // a badge he has not seen yet on this device: celebrate it (after the walkout)
+  if (id && ms && ms.ready && store.confirmed && !pendingWalkout && !document.querySelector('.wo')) {
+    const fresh = newBadges(me.username, store.byId.get(id));
+    if (fresh.length) setTimeout(() => playBadges(fresh, () => markBadges(me.username, store.byId.get(id))), 400);
+  }
+}
+function setView(v) {
+  view = v === 'matches' ? 'matches' : 'draw';
+  try { localStorage.setItem('kora.view', view); } catch (e) { /* ignore */ }
+  renderMatches();
+  if (view === 'draw' && stage) stage.setPortrait(portrait.matches);   // the 3D view was hidden: let it re-measure
+  scrollTo({ top: 0 });
 }
 
 const editor = createEditor({ getGame: () => game, getStore: () => store, beforeOpen: () => cardDlg.open && cardDlg.close() });
@@ -74,6 +121,7 @@ async function switchGame(id) {
   if (ensureStage()) stage.setGame(game);
   store = new Store(game, caps, { onChange: render, onProblem: k => toast(T.problems[k] || T.problems.write) });
   if (!isAdmin()) store.readOnly = true;   // players see everything but change only their card
+  if (hasMatches() && matchStore) store.peer = playerStats(matchStore.matches, matchStore.votes);
   roster = [];
   render();
   store.start();
@@ -85,7 +133,7 @@ async function switchGame(id) {
 /* ---------- rendering ---------- */
 function render() {
   if (!store) return;
-  renderStatus(); renderSquad(); renderDraw(); maybeWalkout();
+  renderStatus(); renderSquad(); renderDraw(); renderMatches(); maybeWalkout();
 }
 
 function maybeWalkout() {
@@ -131,7 +179,8 @@ function renderDraw() {
 
   const d = store.draw && Array.isArray(store.draw.a) ? store.draw : null;
   const A = d ? d.a.filter(id => store.byId.has(id)) : [], B = d ? d.b.filter(id => store.byId.has(id)) : [];
-  const ea = A.length ? evaluate(game, A, store.byId) : null, eb = B.length ? evaluate(game, B, store.byId) : null;
+  const lv = drawLevels();
+  const ea = A.length ? evaluate(game, A, lv) : null, eb = B.length ? evaluate(game, B, lv) : null;
   $('#namesBtn').disabled = !d || store.readOnly;
   $('#copyBtn').disabled = !d;
   const has = !!(ea && eb);
@@ -141,8 +190,8 @@ function renderDraw() {
   msg.hidden = has; msg.innerHTML = `<div>${store.players.length ? T.boardReady : T.boardEmpty}</div>`;
   if (stage) {
     const list = has ? game.scene3d.place(ea, eb).map(s => {
-      const p = store.byId.get(s.id), o = game.overall(p);
-      return { ...s, player: p, ovr: o, tier: tier(o) };
+      const p = store.byId.get(s.id);
+      return { ...s, player: p, ovr: fmt(level(p, game)), tier: tier(level99(p, game)) };
     }) : [];
     stage.setPlayers(list, has ? String(d.ts) : '');
   } else {
@@ -187,9 +236,12 @@ function renderSquad() {
         ${game.samples?.length ? `<button class="btn" type="button" data-act="samples">${T.trySamples(game.samples.length)}</button>` : ''}</div>`}</div>`;
     return;
   }
-  const list = players.slice().sort((a, b) => (b.on - a.on) || (game.overall(b) - game.overall(a)) || a.name.localeCompare(b.name));
+  const list = players.slice().sort((a, b) => (b.on - a.on) || (level(b, game) - level(a, game)) || a.name.localeCompare(b.name));
   el.innerHTML = '<div class="grid">' + list.map(p => miniCard(p, game, ro)).join('') + '</div>';
 }
+
+/** The squad as the draw sees it: once friends have rated a player, that rating sets his level. */
+function drawLevels() { return new Map(store.players.map(p => [p.id, forDraw(p, game)])); }
 
 function openCard(id) {
   const p = store.byId.get(id); if (!p) return;
@@ -300,10 +352,10 @@ async function addPicked() {
 
 function lineupText() {
   const d = store.draw;
-  const ea = evaluate(game, d.a, store.byId), eb = evaluate(game, d.b, store.byId);
+  const lv = drawLevels(), ea = evaluate(game, d.a, lv), eb = evaluate(game, d.b, lv);
   if (!ea || !eb) return '';
-  const block = (ev, name, dot) => `${dot} ${name} · OVR ${ev.ovr}\n` + ev.order.map(id => {
-    const p = store.byId.get(id); return `${ev.roles[id]}  ${p.name}${nickOf(p) ? ` «${nickOf(p)}»` : ''} (${game.overall(p)})`;
+  const block = (ev, name, dot) => `${dot} ${name} · OVR ${ten(ev.ovr)}\n` + ev.order.map(id => {
+    const p = store.byId.get(id); return `${ev.roles[id]}  ${p.name}${nickOf(p) ? ` «${nickOf(p)}»` : ''} (${fmt(level(p, game))})`;
   }).join('\n');
   return `${game.emoji} ${T.copyTitle} ${tr(game.label)} · ${new Date().toLocaleDateString()}\n\n${block(ea, teamName(d, 'a', tr(game.sideNames[0])), '🔴')}\n\n${block(eb, teamName(d, 'b', tr(game.sideNames[1])), '🔵')}`;
 }
@@ -319,6 +371,8 @@ function copyLineup() {
 }
 
 document.addEventListener('click', async e => {
+  const vb = e.target.closest('button[data-view]');
+  if (vb) { setView(vb.dataset.view); return; }
   const g = e.target.closest('button[data-game]');
   if (g) { switchGame(g.dataset.game); return; }
   const o = e.target.closest('[data-open]');
@@ -334,6 +388,7 @@ document.addEventListener('click', async e => {
   if (act === 'pickAdd') addPicked();
   if (act === 'pickAll') $('#cardBody').querySelectorAll('[data-pick]').forEach(i => { i.checked = true; });
   if (act === 'edit') editor.open(store.byId.get(cardId));
+  if (act === 'profile' && cardId) matchesUI.openProfile(cardId);
   if (act === 'editMine') { const p = store.byId.get(mineId()); if (p) editor.open(p, { limited: true }); }
   if (act === 'renick' || act === 'reav') {
     const p = store.byId.get(cardId); if (!p) return;
@@ -359,7 +414,7 @@ $('#shareBtn').addEventListener('click', openPicker);
 $('#avFiles').addEventListener('change', e => { const f = [...(e.target.files || [])]; e.target.value = ''; if (f.length) bulkAvatars(f); });
 $('#drawBtn').addEventListener('click', () => {
   const ids = store.playing.map(p => p.id);
-  if (canDraw(game, ids.length)) store.saveDraw(makeDraw(game, ids, store.byId, store.draw));
+  if (canDraw(game, ids.length)) store.saveDraw(makeDraw(game, ids, drawLevels(), store.draw));
 });
 $('#namesBtn').addEventListener('click', () => { if (store.draw) store.saveDraw({ ...store.draw, ...newTeamNames(game) }); });
 $('#langBtn').addEventListener('click', () => {
@@ -383,5 +438,8 @@ addEventListener('hashchange', () => { const id = location.hash.slice(1); if (GA
     me = await caps.auth.restore();
     if (!me) { const r = await showLogin(caps.auth); me = r.user; pendingWalkout = { first: r.first }; }
   }
+  try { view = localStorage.getItem('kora.view') === 'matches' ? 'matches' : 'draw'; } catch (e) { /* ignore */ }
+  matchStore = new MatchStore(caps, { onChange: onMatches, onProblem: () => toast(T.problems.write) });
+  matchStore.start();
   switchGame(game.id);
 })();

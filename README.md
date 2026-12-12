@@ -123,12 +123,34 @@ Nothing in `core/` or `ui/` needs to change for a new game.
 - Outside Claude, everything is saved in the browser only.
 - On your own backend (Cloudflare): the same paths, in the D1 database (table `docs`), photos in table `blobs`.
 
+## Matchet: real matches and votes (football)
+
+The "Matchet" tab, next to "Tirage", lists the matches you really played (Match 1, 2, 3…).
+
+1. **Admin** presses "Match jdid" after a match: for each squad player he picks 7amra / Zar9a / Tfarrej (watched) / Ma jech. "Jib mel tirage" fills it from the last draw.
+2. Everyone who played **or watched** presses "9ayyem s7abek": each player's card comes one at a time, he gives a note out of 10 (steps of 0.5, top is 9.9, never himself), then picks the best goalkeeper and the best defender.
+3. "Homme du match" stays grey with "x/y 9ayymou" until **every** voter has voted. Until then nobody sees other people's notes (the server hides them).
+4. When all have voted: the man-of-the-match animation (highest average), best GK and best DEF (most votes), and the match ranking 1→N.
+5. Each player's level (the big number on his card, with a ★) becomes the average of his match notes, and the draw uses it.
+
+Admin tools (⚙️ Admin under each match): erase someone's vote (he must vote again), "Sala7" to fix a vote for someone, untick "Yet7seb" to stop counting a voter, "Baddel el compo", delete the match.
+
+All numbers in the app are shown out of 10 (stored ratings 70 → 7.0).
+
+More, once matches are finished:
+- **Profil** (from a player's card, or a name in a ranking): badges, record, a chart of his notes match by match, his best match, the teammate he plays best with, and the list of matches.
+- **Badges** (js/core/badges.js): 🏆 Homme du match, 👑 Légende (3 HdM), 🧱 El 7it (best keeper ×2), 🛡️ Roc (best defender ×2), 🔥 En feu (8+ last match), 📈 Fi tla3 (3 rising notes), 📅 Dima mawjoud, 👻 Ghayeb. A logged-in player gets a "Badge jdid!" pop-up for each new one. The first three show on the small cards.
+- **Private comments**: while voting, "💬 Zid kelma lih (sirr)" opens a small box under a player. Only that player reads it, without the author's name, and only once the match is over (the server never sends comments to anyone else, admin included). They show under the match ranking and in his own profile.
+- **📤 Partagi** under a finished match makes a picture (man of the match, best GK and DEF, top 10) for the WhatsApp group. Phones open the share sheet; computers download the PNG.
+
+Data: `matches/<id>` and `votes/<match>__<voter>` in the same `docs` table.
+
 ## Logins and roles (own backend only)
 
 The claude.ai page has no login. When the app runs on its own backend (Cloudflare, or `dev/server.mjs`), it opens on a login screen.
 
 - **Admin** (`dali`): changes everything, like before: players, draw, team names, Billard.
-- **Player** (his first name, e.g. `ahmed`): sees everything (formation, teams, friends), but changes only **his own card**: his ratings and his photo. "Carta mte3i" in the header opens it.
+- **Player** (his first name, e.g. `ahmed`): sees everything (formation, teams, friends), changes only **his photo** ("Carta mte3i" in the header), and votes after each match. He cannot set his own level: his friends do (see "Matchet").
 - The rules are checked **on the server** (worker/index.js), not only hidden in the page.
 - After logging in, a player gets a FIFA-style walkout: lights, position, rating, his card, then his card drops in among his teammates. "Contrat jdid!" the first time, "Rja3 lel terrain" after that.
 
@@ -149,6 +171,9 @@ Users and passwords live in `worker/users.js` (as hashes).
 | mounib | `mounib1` |
 | ibrahim | `ibrahim0` |
 | daniel | `daniel10` |
+| skander | `skander4` |
+| radhi | `radhi2` |
+| bmohamed (B.Mohamed) | `bmohamed6` |
 
 If you change one, update this table too. To change a password, run this in the `kora-team-draw` folder, then push to GitHub:
 

@@ -42,7 +42,11 @@ export class Store {
     this.onProblem = onProblem;
     this._unsubs = [];
     this._chains = {};
+    this.peer = null;        // Map id → {peer, n, motm, gk, def, w} from the friends' votes (football only)
   }
+
+  /** Attach the friends' ratings to the cards (p.peer out of 10, p.ps = match stats). */
+  setPeer(map) { this.peer = map; this._changed(); }
 
   start() {
     if (this.mode === 'local') { this._loadLocal(); this.ready = this.confirmed = true; this._changed(); return; }
@@ -67,7 +71,7 @@ export class Store {
   async savePlayer(p) {
     this._upsert(p);
     if (this.mode === 'db') {
-      const body = { ...p }; delete body.id;
+      const body = { ...p }; delete body.id; delete body.peer; delete body.ps;
       await this._write(p.id, () => this.db.collection(this.game.storage.players).doc(p.id).set(body));
     } else this._saveLocal();
   }
@@ -85,7 +89,11 @@ export class Store {
   }
 
   // ---- internals ----
-  _changed() { this.byId = new Map(this.players.map(p => [p.id, p])); this.onChange(); }
+  _changed() {
+    for (const p of this.players) { const s = this.peer && this.peer.get(p.id); p.peer = s && s.peer != null ? s.peer : null; p.ps = s || null; }
+    this.byId = new Map(this.players.map(p => [p.id, p]));
+    this.onChange();
+  }
   _upsert(p) { const i = this.players.findIndex(x => x.id === p.id); if (i < 0) this.players.push(p); else this.players[i] = p; this._changed(); }
 
   // one write at a time per document
@@ -106,7 +114,8 @@ export class Store {
     } catch (e) { /* no storage in this browser */ }
   }
   _saveLocal() {
-    try { localStorage.setItem(this.game.storage.local, JSON.stringify({ players: this.players, draw: this.draw })); }
+    const players = this.players.map(p => { const q = { ...p }; delete q.peer; delete q.ps; return q; });
+    try { localStorage.setItem(this.game.storage.local, JSON.stringify({ players, draw: this.draw })); }
     catch (e) { this.onProblem('local'); }
   }
 }

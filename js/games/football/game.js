@@ -69,8 +69,8 @@ export default {
   label: { lat: 'Football', ar: 'كورة' },
   drawTitle: { lat: 'Match lyoum', ar: 'ماتش اليوم' },
   note: {
-    lat: 'El notes mel 1 lel 99. Kol équipe te5ou a7sen gardien 3andha fel cage, ba3d el défense w el attaque. El app tekhtar b el 7adh mel tirages el a3dlin, ya3ni kol tirage ykoun mfasel w 3adel.',
-    ar: 'النوط من 1 للـ99. كل إكيب تاخو أحسن ڨارديان عندها في الكاج، وبعد الديفونس والأتاك. الأبليكاسيون تختار بالحظ من التيراجات الأعدل، يعني كل تيراج يكون مختلف وعادل.',
+    lat: 'El notes 3la 10. Ba3d kol match, el note mta3 kol joueur ya3tihielou s7abou (★), w hiya elli tet7seb fel tirage. Kol équipe te5ou a7sen gardien 3andha fel cage, ba3d el défense w el attaque. El app tekhtar b el 7adh mel tirages el a3dlin.',
+    ar: 'النوط على 10. بعد كل ماتش، النوط متاع كل لاعب يعطيهالو صحابو (★)، وهي اللي تتحسب في التيراج. كل إكيب تاخو أحسن ڨارديان عندها في الكاج، وبعد الديفونس والأتاك. الأبليكاسيون تختار بالحظ من التيراجات الأعدل.',
   },
   stats: [
     { key: 'gk', short: 'GK', label: { lat: 'Gardien', ar: 'ڨارديان' } },

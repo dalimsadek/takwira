@@ -9,5 +9,8 @@
   { "id": "hamda",   "name": "Hamda",   "gk": 40, "def": 50, "att": 30, "photo": "photos/hamda.jpg" },
   { "id": "mounib",  "name": "Mounib",  "gk": 40, "def": 50, "att": 50, "photo": "photos/mounib.jpg" },
   { "id": "ibrahim", "name": "Ibrahim", "gk": 40, "def": 60, "att": 70, "photo": "photos/ibrahim.jpg" },
-  { "id": "daniel",  "name": "Daniel",  "gk": 40, "def": 50, "att": 50, "photo": "photos/daniel.jpg" }
+  { "id": "daniel",  "name": "Daniel",  "gk": 40, "def": 50, "att": 50, "photo": "photos/daniel.jpg" },
+  { "id": "skander", "name": "Skander", "gk": 40, "def": 50, "att": 50, "photo": "photos/skander.jpg" },
+  { "id": "radhi",   "name": "Radhi",   "gk": 40, "def": 50, "att": 50, "photo": "photos/radhi.jpg" },
+  { "id": "bmohamed", "name": "B.Mohamed", "gk": 40, "def": 50, "att": 50 }
 ]

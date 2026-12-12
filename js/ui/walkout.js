@@ -1,11 +1,12 @@
 // FIFA-style "walkout" after a player logs in:
-// lights → his position → his rating → his card spins in → it drops next to his teammates.
+// lights â†’ his position â†’ his rating â†’ his card spins in â†’ it drops next to his teammates.
 // Tap anywhere (after a moment) to skip. Resolves when it closes.
 import { esc } from '../core/util.js';
 import { face } from '../core/photos.js';
 import { bigCard, tier } from './cards.js';
 import { T } from './text.js';
 import { tr, teamName } from '../core/lang.js';
+import { level, level99, fmt } from '../core/level.js';
 
 function teamOf(game, store, id) {
   const d = store.draw && Array.isArray(store.draw.a) ? store.draw : null;
@@ -20,13 +21,13 @@ function teamOf(game, store, id) {
 }
 
 const mini = (p, game, me) => {
-  const o = game.overall(p);
-  return `<div class="wom ${tier(o)}${me ? ' me' : ''}"><span class="wo-o">${o}<small>${esc(game.position(p))}</small></span><span class="wo-f">${face(p)}</span><b>${esc(p.name)}</b></div>`;
+  const o = level99(p, game);
+  return `<div class="wom ${tier(o)}${me ? ' me' : ''}"><span class="wo-o">${fmt(level(p, game))}<small>${esc(game.position(p))}</small></span><span class="wo-f">${face(p)}</span><b>${esc(p.name)}</b></div>`;
 };
 
 export function playWalkout({ game, store, player, first }) {
   return new Promise(resolve => {
-    const o = game.overall(player), pos = game.position(player), t = tier(o);
+    const o = level99(player, game), pos = game.position(player), t = tier(o);
     const team = teamOf(game, store, player.id);
     const row = team.mates.slice(0, 4).map(p => mini(p, game, false));
     row.splice(Math.floor(row.length / 2), 0, mini(player, game, true));   // his card in the middle of his team
@@ -40,7 +41,7 @@ export function playWalkout({ game, store, player, first }) {
       <div class="wo-spark">${'<i></i>'.repeat(18)}</div>
       <div class="wo-tag">${esc(first ? T.woNew : T.woBack)}</div>
       <div class="wo-pos">${esc(pos)}</div>
-      <div class="wo-ovr">${o}</div>
+      <div class="wo-ovr">${fmt(level(player, game))}</div>
       <div class="wo-card">${bigCard(player, game, true)}</div>
       <div class="wo-team">
         <h2>${esc(team.name)}</h2>
