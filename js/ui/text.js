@@ -250,7 +250,7 @@ Object.assign(LAT, {
   peerTip: n => `Note mel s7abou (${n} matchet)`,
   lbTitle: 'Classement général', lbEmpty: 'Ba3d ma ykammel awel match, el classement yodhher houni.', lbNote: 'Note', lbMatches: 'M',
   lbLocked: m => `Chouf el Homme du match (${m}) 9bal, ba3d el classement yodhher.`,
-  evCmAdd: 'Zid kelma lih (sirr)', evCmTitle: n => `Kelma l ${n}`, evCmPh: 'Mathalan: ta3ref t3addi, ama 9al el ta7wis…',
+  evCmAdd: 'A3ti fih kelma', evCmTitle: n => `Kelma l ${n}`, evCmPh: 'Matkhafesh mahouch bech ychouf chkoun baathhelou 9oul ali theb',
   evCmHelp: n => `Ken ${n} yaraha, w ma ya3rafch chkoun ktebha. Todhher ba3d ma ykammel el vote.`,
   mMyComments: n => n ? `Kalmet s7abek lik (${n})` : 'Ma kteblek 7ad kelma fel match hedha',
   shareBtn: 'Partagi', shareSaved: 'El taswira tsajjlet. 7ottha fel groupe.', shareFail: 'Ma najjamtch na3mel el taswira.', shareFoot: 'Kora Team Draw · el notes 3tawhom s7abhom',
